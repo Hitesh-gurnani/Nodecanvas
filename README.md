@@ -1,36 +1,127 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Mindmap
 
-## Getting Started
+An interactive mind-mapping app powered by AI (Google Gemini), with user authentication and persistent storage in AWS DynamoDB.
 
-First, run the development server:
+## Prerequisites
+
+- **Node.js** 18+ and npm
+- **AWS account** (for DynamoDB)
+- **Google AI API key** (for Gemini)
+
+## Setup
+
+### 1. Clone and install
+
+```bash
+cd ai-mindmap
+npm install
+```
+
+### 2. Environment variables
+
+Create a `.env.local` file in the project root with:
+
+```env
+# Google Gemini (required for AI mindmap generation)
+GEMINI_API_KEY=your_gemini_api_key
+
+# JWT auth (use a long random string in production)
+JWT_SECRET=your_jwt_secret
+
+# AWS DynamoDB
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=your_access_key
+AWS_SECRET_ACCESS_KEY=your_secret_key
+
+# Optional: override table names (defaults: AIMindmapNodes, AIMindmapUsers)
+# DYNAMODB_TABLE=AIMindmapNodes
+# DYNAMODB_USERS_TABLE=AIMindmapUsers
+```
+
+**Getting a Gemini API key:** [Google AI Studio](https://aistudio.google.com/apikey)
+
+**JWT secret:** Generate a secure value, e.g. `openssl rand -base64 32`.
+
+### 3. Create DynamoDB tables
+
+Create the nodes and users tables in AWS:
+
+```bash
+# Nodes table (mindmap data)
+npm run db:create
+
+# Users table (auth)
+npm run db:create:users
+```
+
+Tables use on-demand billing and the default names `AIMindmapNodes` and `AIMindmapUsers` unless overridden in `.env.local`.
+
+### 4. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local development with DynamoDB Local (optional)
 
-## Learn More
+To develop without AWS, run [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html) and point the app at it.
 
-To learn more about Next.js, take a look at the following resources:
+1. Start DynamoDB Local (e.g. on port 8000).
+2. In `.env.local`, add:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```env
+   DYNAMODB_LOCAL=true
+   DYNAMODB_ENDPOINT=http://localhost:8000
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Create tables locally:
 
-## Deploy on Vercel
+   ```bash
+   npm run db:create:local
+   npm run db:create:users:local
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. Run the app with `npm run dev` as above.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To tear down local tables:
+
+```bash
+npm run db:delete:local
+```
+
+---
+
+## Scripts
+
+| Command | Description |
+|--------|-------------|
+| `npm run dev` | Start Next.js dev server |
+| `npm run build` | Production build |
+| `npm run start` | Run production server |
+| `npm run db:create` | Create nodes table (AWS) |
+| `npm run db:create:local` | Create nodes table (DynamoDB Local) |
+| `npm run db:create:users` | Create users table (AWS) |
+| `npm run db:create:users:local` | Create users table (DynamoDB Local) |
+| `npm run db:delete` | Delete tables (AWS) |
+| `npm run db:delete:local` | Delete tables (DynamoDB Local) |
+
+---
+
+## Tech stack
+
+- **Next.js 16** (App Router)
+- **React 19**
+- **Tailwind CSS**
+- **AWS DynamoDB** – nodes and users
+- **Google Gemini** – AI mindmap generation
+- **JWT** – auth (cookie-based)
+
+---
+
+## Deploy
+
+Set the same environment variables in your hosting provider (e.g. Vercel). Ensure both DynamoDB tables exist in your AWS account and that the app’s AWS credentials have read/write access to them.
